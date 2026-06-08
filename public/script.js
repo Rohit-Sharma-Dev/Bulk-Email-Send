@@ -1,9 +1,8 @@
 /**
- * HR Email Blaster — Frontend Logic
- * Handles: email chip list, resume drag-drop, validation, API call, results rendering
+ * Outreach — frontend logic
+ * Email chips, resume upload, validation, API call, results
  */
 
-// ── DOM References ───────────────────────────────────────────────────────────
 const form          = document.getElementById("emailForm");
 const hrEmailInput  = document.getElementById("hrEmailInput");
 const hrEmailError  = document.getElementById("hrEmailError");
@@ -13,17 +12,18 @@ const emptyChipsMsg = document.getElementById("emptyChipsMsg");
 const emailCounter  = document.getElementById("emailCounter");
 const emailCountNum = document.getElementById("emailCountNum");
 
-const dropZone       = document.getElementById("dropZone");
-const resumeFileInput= document.getElementById("resumeFile");
-const filePreview    = document.getElementById("filePreview");
-const fileNameEl     = document.getElementById("fileName");
-const fileSizeEl     = document.getElementById("fileSize");
-const removeFileBtn  = document.getElementById("removeFileBtn");
-const resumeError    = document.getElementById("resumeError");
+const dropZone        = document.getElementById("dropZone");
+const resumeFileInput = document.getElementById("resumeFile");
+const filePreview     = document.getElementById("filePreview");
+const fileNameEl      = document.getElementById("fileName");
+const fileSizeEl      = document.getElementById("fileSize");
+const fileTypeIcon    = document.getElementById("fileTypeIcon");
+const removeFileBtn   = document.getElementById("removeFileBtn");
+const resumeError     = document.getElementById("resumeError");
 
-const subjectInput  = document.getElementById("subject");
-const messageInput  = document.getElementById("message");
-const charCount     = document.getElementById("charCount");
+const subjectInput = document.getElementById("subject");
+const messageInput = document.getElementById("message");
+const charCount    = document.getElementById("charCount");
 
 const sendBtn    = document.getElementById("sendBtn");
 const btnText    = sendBtn.querySelector(".btn-text");
@@ -35,36 +35,44 @@ const resultsSummary = document.getElementById("resultsSummary");
 const resultsBody    = document.getElementById("resultsBody");
 const sendMoreBtn    = document.getElementById("sendMoreBtn");
 
-// ── State ────────────────────────────────────────────────────────────────────
-let hrEmails   = [];   // array of validated email strings
-let resumeFile = null; // File object or null
+let hrEmails   = [];
+let resumeFile = null;
 
-// ── Helpers ──────────────────────────────────────────────────────────────────
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 function formatBytes(bytes) {
-  if (bytes < 1024)            return bytes + " B";
-  if (bytes < 1024 * 1024)    return (bytes / 1024).toFixed(1) + " KB";
+  if (bytes < 1024)         return bytes + " B";
+  if (bytes < 1024 * 1024)  return (bytes / 1024).toFixed(1) + " KB";
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
-// ── Email Chip Management ─────────────────────────────────────────────────────
+function fileExtLabel(mime) {
+  const map = {
+    "application/pdf": "PDF",
+    "application/msword": "DOC",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "DOCX",
+  };
+  return map[mime] || "FILE";
+}
+
+// ── Email chips ───────────────────────────────────────────────────────────────
+
 function addEmail() {
   const value = hrEmailInput.value.trim().toLowerCase();
   hrEmailError.textContent = "";
 
   if (!value) {
-    hrEmailError.textContent = "Please enter an email address.";
+    hrEmailError.textContent = "Enter an email address.";
     return;
   }
   if (!isValidEmail(value)) {
-    hrEmailError.textContent = "Please enter a valid email address.";
+    hrEmailError.textContent = "That doesn't look like a valid email.";
     return;
   }
   if (hrEmails.includes(value)) {
-    hrEmailError.textContent = "This email is already added.";
+    hrEmailError.textContent = "Already added.";
     hrEmailInput.select();
     return;
   }
@@ -83,23 +91,24 @@ function removeEmail(email) {
 }
 
 function renderChips() {
-  chipContainer.innerHTML = "";
+  chipContainer.querySelectorAll(".chip").forEach((el) => el.remove());
 
   if (hrEmails.length === 0) {
     chipContainer.classList.remove("has-chips");
-    chipContainer.appendChild(emptyChipsMsg);
+    emptyChipsMsg.classList.remove("hidden");
     emailCounter.classList.add("hidden");
     return;
   }
 
   chipContainer.classList.add("has-chips");
+  emptyChipsMsg.classList.add("hidden");
 
   hrEmails.forEach((email) => {
     const chip = document.createElement("div");
     chip.className = "chip";
     chip.innerHTML = `
       <span>${email}</span>
-      <button type="button" class="chip-remove" aria-label="Remove ${email}">✕</button>
+      <button type="button" class="chip-remove" aria-label="Remove ${email}">×</button>
     `;
     chip.querySelector(".chip-remove").addEventListener("click", () => removeEmail(email));
     chipContainer.appendChild(chip);
@@ -119,13 +128,14 @@ hrEmailInput.addEventListener("input", () => {
   if (hrEmailError.textContent) hrEmailError.textContent = "";
 });
 
-// ── Resume Upload ─────────────────────────────────────────────────────────────
+// ── Resume upload ─────────────────────────────────────────────────────────────
+
 const ALLOWED_MIME = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
-const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+const MAX_SIZE = 5 * 1024 * 1024;
 
 function handleFileSelect(file) {
   resumeError.textContent = "";
@@ -138,30 +148,21 @@ function handleFileSelect(file) {
   }
 
   if (file.size > MAX_SIZE) {
-    resumeError.textContent = `File too large (${formatBytes(file.size)}). Maximum is 5 MB.`;
+    resumeError.textContent = `Too large (${formatBytes(file.size)}). Max is 5 MB.`;
     resumeFileInput.value = "";
     return;
   }
 
   resumeFile = file;
-
-  // Determine icon by type
-  const iconMap = {
-    "application/pdf": "📕",
-    "application/msword": "📘",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "📘",
-  };
-  document.getElementById("fileTypeIcon").textContent = iconMap[file.type] || "📋";
-
+  fileTypeIcon.textContent = fileExtLabel(file.type);
   fileNameEl.textContent = file.name;
   fileSizeEl.textContent = formatBytes(file.size);
   filePreview.classList.remove("hidden");
-  dropZone.style.display = "none";
+  dropZone.classList.add("hidden");
 }
 
 resumeFileInput.addEventListener("change", (e) => handleFileSelect(e.target.files[0]));
 
-// Drag and drop
 dropZone.addEventListener("dragenter", (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
 dropZone.addEventListener("dragover",  (e) => { e.preventDefault(); dropZone.classList.add("drag-over"); });
 dropZone.addEventListener("dragleave", ()  => dropZone.classList.remove("drag-over"));
@@ -179,39 +180,40 @@ removeFileBtn.addEventListener("click", () => {
   resumeFile = null;
   resumeFileInput.value = "";
   filePreview.classList.add("hidden");
-  dropZone.style.display = "";
+  dropZone.classList.remove("hidden");
   resumeError.textContent = "";
 });
 
-// ── Character Count ───────────────────────────────────────────────────────────
+// ── Character count ───────────────────────────────────────────────────────────
+
 messageInput.addEventListener("input", () => {
-  charCount.textContent = `${messageInput.value.length} characters`;
+  charCount.textContent = messageInput.value.length;
 });
 
-// ── Send Button State ─────────────────────────────────────────────────────────
+// ── Send button ───────────────────────────────────────────────────────────────
+
 function updateSendButton() {
   const hasEmails = hrEmails.length > 0;
   sendBtn.disabled = !hasEmails;
   sendHint.textContent = hasEmails
-    ? `✅ Ready to send to ${hrEmails.length} recipient(s)`
-    : "Add at least one HR email to enable sending";
+    ? `Ready — ${hrEmails.length} recipient${hrEmails.length === 1 ? "" : "s"}`
+    : "Add at least one recipient to continue";
 }
 
-// ── Loading State ─────────────────────────────────────────────────────────────
 function setLoading(isLoading) {
-  sendBtn.disabled = isLoading;
+  sendBtn.disabled = isLoading || hrEmails.length === 0;
   btnText.classList.toggle("hidden", isLoading);
   btnLoading.classList.toggle("hidden", !isLoading);
 }
 
-// ── Form Submit ───────────────────────────────────────────────────────────────
+// ── Form submit ───────────────────────────────────────────────────────────────
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
 
-  // Validate
   if (hrEmails.length === 0) {
-    hrEmailError.textContent = "Please add at least one HR email.";
-    document.getElementById("hrEmailInput").focus();
+    hrEmailError.textContent = "Add at least one recipient.";
+    hrEmailInput.focus();
     return;
   }
 
@@ -247,7 +249,6 @@ form.addEventListener("submit", async (e) => {
     const response = await fetch("/api/send-email", {
       method: "POST",
       body: formData,
-      // ⚠️ Do NOT set Content-Type manually — browser sets it with the multipart boundary
     });
 
     const data = await response.json();
@@ -256,21 +257,24 @@ form.addEventListener("submit", async (e) => {
   } catch (err) {
     renderResults({
       success: false,
-      error: err.message || "Network error. Please check your connection and try again.",
+      error: err.message || "Network error. Check your connection and try again.",
     });
   } finally {
     setLoading(false);
+    updateSendButton();
   }
 });
 
-// ── Render Results ────────────────────────────────────────────────────────────
+// ── Results ───────────────────────────────────────────────────────────────────
+
 function renderResults(data) {
   resultsPanel.classList.remove("hidden");
   resultsBody.innerHTML = "";
+  resultsSummary.className = "results-summary";
 
-  // Whole-request error (no per-email results)
   if (!data.results) {
-    resultsSummary.innerHTML = `<span style="color:var(--error)">❌ ${data.error || "Something went wrong."}</span>`;
+    resultsSummary.textContent = data.error || "Something went wrong.";
+    resultsSummary.classList.add("is-error");
     resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
@@ -278,60 +282,53 @@ function renderResults(data) {
   const successCount = data.results.filter((r) => r.success).length;
   const total        = data.results.length;
 
-  resultsSummary.innerHTML = successCount === total
-    ? `<span style="color:var(--success)">✅ All ${total} email(s) sent successfully!</span>`
-    : `<span>${successCount} of ${total} email(s) sent — ${total - successCount} failed.</span>`;
+  if (successCount === total) {
+    resultsSummary.textContent = `All ${total} sent successfully.`;
+    resultsSummary.classList.add("is-success");
+  } else {
+    resultsSummary.textContent = `${successCount} of ${total} sent.`;
+  }
 
-  data.results.forEach((result, index) => {
-    const tr = document.createElement("tr");
-    tr.className = result.success ? "row-success" : "row-error";
+  data.results.forEach((result) => {
+    const li = document.createElement("li");
+    li.className = "result-item";
 
     const detail = result.success
-      ? "Delivered successfully"
+      ? null
       : (result.error || "Unknown error");
 
-    tr.innerHTML = `
-      <td>${index + 1}</td>
-      <td style="word-break:break-all">${result.email}</td>
-      <td>
-        <span class="status-badge ${result.success ? "badge-success" : "badge-error"}">
-          ${result.success ? "✅ Sent" : "❌ Failed"}
-        </span>
-      </td>
-      <td class="result-detail">${detail}</td>
+    li.innerHTML = `
+      <span class="result-email">${result.email}</span>
+      <span class="result-status ${result.success ? "sent" : "failed"}">
+        ${result.success ? "Sent" : "Failed"}
+      </span>
+      ${detail ? `<span class="result-detail">${detail}</span>` : ""}
     `;
-    resultsBody.appendChild(tr);
+    resultsBody.appendChild(li);
   });
 
   resultsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ── Send More (Reset) ─────────────────────────────────────────────────────────
+// ── Reset ─────────────────────────────────────────────────────────────────────
+
 sendMoreBtn.addEventListener("click", () => {
-  // Reset state
   hrEmails   = [];
   resumeFile = null;
 
-  // Reset form
   form.reset();
-  charCount.textContent = "0 characters";
+  charCount.textContent = "0";
 
-  // Reset chip UI
   renderChips();
 
-  // Reset file UI
   filePreview.classList.add("hidden");
-  dropZone.style.display = "";
+  dropZone.classList.remove("hidden");
   resumeError.textContent = "";
 
-  // Hide results
   resultsPanel.classList.add("hidden");
-
-  // Reset button
   updateSendButton();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-// ── Init ──────────────────────────────────────────────────────────────────────
 updateSendButton();
