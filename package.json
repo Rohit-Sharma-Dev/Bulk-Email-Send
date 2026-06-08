@@ -1,0 +1,25 @@
+{
+  "name": "email-send",
+  "version": "1.0.0",
+  "description": "Send follow-up emails to HR contacts using Gmail SMTP",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "email",
+    "nodemailer",
+    "express",
+    "gmail"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.1.1",
+    "nodemailer": "^6.9.16"
+  }
+}
