@@ -3,179 +3,171 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HR Email Blaster — Send Your Resume to Multiple HRs</title>
+    <title>Outreach — HR follow-up emails</title>
     <meta name="description" content="Send personalized follow-up emails with your resume to multiple HR contacts individually using your Gmail account." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
 
-    <!-- Animated background orbs -->
-    <div class="bg-orbs" aria-hidden="true">
-      <div class="orb orb-1"></div>
-      <div class="orb orb-2"></div>
-      <div class="orb orb-3"></div>
+    <div class="bg-mesh" aria-hidden="true">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
     </div>
 
-    <main class="container">
+    <main class="app">
 
-      <!-- ── Header ── -->
-      <header class="app-header">
-        <div class="logo" aria-hidden="true">✉️</div>
-        <h1>HR Email <span class="gradient-text">Blaster</span></h1>
-        <p class="subtitle">Add multiple HR emails — each gets a separate email with your resume attached</p>
+      <header class="header">
+        <div class="header-badge">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 4.5A1.5 1.5 0 0 1 3.5 3h9A1.5 1.5 0 0 1 14 4.5v7A1.5 1.5 0 0 1 12.5 13h-9A1.5 1.5 0 0 1 2 11.5v-7Z" stroke="currentColor" stroke-width="1.25"/>
+            <path d="M2.5 5l5.2 3.5a.75.75 0 0 0 .8 0L14 5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+          </svg>
+          Follow-up emails
+        </div>
+        <h1>Reach out to <span class="title-accent">HR</span></h1>
+        <p class="lede">Each recipient gets their own email — resume attached if you include one.</p>
       </header>
 
-      <!-- ── Form ── -->
-      <form id="emailForm" novalidate>
+      <div class="form-card">
+        <form id="emailForm" novalidate>
 
-        <!-- Step 1: HR Contacts -->
-        <section class="card" aria-labelledby="hrSectionTitle">
-          <div class="card-header">
-            <span class="step-badge">1</span>
-            <div>
-              <h2 id="hrSectionTitle">HR Contacts</h2>
-              <p class="card-subtitle">Enter each HR's email and press Enter or click Add</p>
+          <section class="section section-recipients" aria-labelledby="recipientsLabel">
+            <div class="section-head">
+              <span class="section-dot" aria-hidden="true"></span>
+              <h2 class="section-label" id="recipientsLabel">Recipients</h2>
             </div>
-          </div>
 
-          <div class="email-input-row">
-            <input
-              type="email"
-              id="hrEmailInput"
-              placeholder="hr@company.com"
-              autocomplete="off"
-              aria-label="HR email address to add"
-            />
-            <button type="button" id="addEmailBtn" class="btn-add">+ Add</button>
-          </div>
-          <span class="field-error" id="hrEmailError" aria-live="polite"></span>
-
-          <div class="chip-container" id="chipContainer" aria-label="Added HR email addresses" aria-live="polite">
-            <p class="empty-chips" id="emptyChipsMsg">No emails added yet</p>
-          </div>
-
-          <div class="email-counter hidden" id="emailCounter">
-            <span class="counter-dot"></span>
-            <span><strong id="emailCountNum">0</strong> recipient(s) will receive this email individually</span>
-          </div>
-        </section>
-
-        <!-- Step 2: Resume -->
-        <section class="card" aria-labelledby="resumeSectionTitle">
-          <div class="card-header">
-            <span class="step-badge">2</span>
-            <div>
-              <h2 id="resumeSectionTitle">Attach Resume <span class="optional-tag">optional</span></h2>
-              <p class="card-subtitle">PDF, DOC or DOCX — max 5 MB — attached to every email</p>
+            <div class="input-row">
+              <input
+                type="email"
+                id="hrEmailInput"
+                placeholder="hr@company.com"
+                autocomplete="off"
+                aria-label="HR email address to add"
+              />
+              <button type="button" id="addEmailBtn" class="btn-add">Add</button>
             </div>
-          </div>
+            <span class="field-error" id="hrEmailError" aria-live="polite"></span>
 
-          <!-- Drop zone -->
-          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload your resume file">
-            <input
-              type="file"
-              id="resumeFile"
-              name="resume"
-              accept=".pdf,.doc,.docx"
-              class="file-input"
-              aria-hidden="true"
-            />
-            <div class="drop-zone-content">
-              <span class="drop-icon" aria-hidden="true">📄</span>
-              <p class="drop-text">Drag &amp; drop your resume here</p>
-              <p class="drop-sub">or <span class="browse-link">click to browse</span></p>
+            <div class="chip-list" id="chipContainer" aria-label="Added HR email addresses" aria-live="polite">
+              <p class="chip-empty" id="emptyChipsMsg">No recipients yet</p>
             </div>
-          </div>
 
-          <!-- File preview (shown after upload) -->
-          <div class="file-preview hidden" id="filePreview">
-            <div class="file-info">
-              <span class="file-type-icon" id="fileTypeIcon" aria-hidden="true">📋</span>
-              <div>
+            <p class="field-note hidden" id="emailCounter">
+              <span id="emailCountNum">0</span> individual emails will be sent
+            </p>
+          </section>
+
+          <section class="section section-resume" aria-labelledby="resumeLabel">
+            <div class="section-head">
+              <span class="section-dot" aria-hidden="true"></span>
+              <h2 class="section-label" id="resumeLabel">
+                Resume
+                <span class="label-muted">optional</span>
+              </h2>
+            </div>
+            <p class="section-hint">PDF, DOC, or DOCX · 5 MB max</p>
+
+            <div class="upload" id="dropZone" tabindex="0" role="button" aria-label="Upload your resume file">
+              <input
+                type="file"
+                id="resumeFile"
+                name="resume"
+                accept=".pdf,.doc,.docx"
+                class="file-input"
+                aria-hidden="true"
+              />
+              <div class="upload-inner">
+                <span class="upload-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                    <rect x="3" y="2" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M7 8h8M7 12h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span class="upload-text">Drop file here or <em>browse</em></span>
+              </div>
+            </div>
+
+            <div class="file-row hidden" id="filePreview">
+              <span class="file-ext" id="fileTypeIcon">PDF</span>
+              <div class="file-meta">
                 <span class="file-name" id="fileName"></span>
                 <span class="file-size" id="fileSize"></span>
               </div>
+              <button type="button" id="removeFileBtn" class="btn-icon" aria-label="Remove resume">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
             </div>
-            <button type="button" id="removeFileBtn" class="btn-remove-file" aria-label="Remove resume">✕</button>
-          </div>
 
-          <span class="field-error" id="resumeError" aria-live="polite"></span>
-        </section>
+            <span class="field-error" id="resumeError" aria-live="polite"></span>
+          </section>
 
-        <!-- Step 3: Email Content -->
-        <section class="card" aria-labelledby="contentSectionTitle">
-          <div class="card-header">
-            <span class="step-badge">3</span>
-            <div>
-              <h2 id="contentSectionTitle">Email Content</h2>
-              <p class="card-subtitle">Same subject &amp; message sent to every HR contact</p>
+          <section class="section section-message" aria-labelledby="contentLabel">
+            <div class="section-head">
+              <span class="section-dot" aria-hidden="true"></span>
+              <h2 class="section-label" id="contentLabel">Message</h2>
             </div>
+            <p class="section-hint">Same subject and body for everyone</p>
+
+            <div class="field">
+              <label for="subject">Subject</label>
+              <input
+                type="text"
+                id="subject"
+                name="subject"
+                placeholder="Application for Software Engineer — Your Name"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="message">Body</label>
+              <textarea
+                id="message"
+                name="message"
+                rows="8"
+                placeholder="Dear Hiring Team,&#10;&#10;I am writing to follow up on my application..."
+                required
+              ></textarea>
+              <span class="char-count" id="charCount">0</span>
+            </div>
+          </section>
+
+          <div class="submit-block">
+            <button type="submit" id="sendBtn" class="btn-primary" disabled>
+              <span class="btn-text">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M1.5 5.5 8 9l6.5-3.5M2 3h12a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5v-9A.5.5 0 0 1 2 3Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                </svg>
+                Send emails
+              </span>
+              <span class="btn-loading hidden" aria-hidden="true">
+                <span class="spinner"></span>
+                Sending…
+              </span>
+            </button>
+            <p class="submit-note" id="sendHint">Add at least one recipient to continue</p>
           </div>
 
-          <div class="field">
-            <label for="subject">Subject Line</label>
-            <input
-              type="text"
-              id="subject"
-              name="subject"
-              placeholder="Application for [Role] — [Your Name]"
-              required
-            />
-          </div>
+        </form>
+      </div>
 
-          <div class="field">
-            <label for="message">Message Body</label>
-            <textarea
-              id="message"
-              name="message"
-              rows="10"
-              placeholder="Dear Hiring Team,&#10;&#10;I am writing to follow up on my application for the [Role] position at [Company]...&#10;&#10;Thank you for your time."
-              required
-            ></textarea>
-            <span class="char-count" id="charCount">0 characters</span>
-          </div>
-        </section>
-
-        <!-- Submit -->
-        <button type="submit" id="sendBtn" class="btn-primary" disabled>
-          <span class="btn-icon" aria-hidden="true">🚀</span>
-          <span class="btn-text">Send to All HRs</span>
-          <span class="btn-loading hidden" aria-hidden="true">
-            <span class="spinner"></span>
-            Sending emails…
-          </span>
-        </button>
-
-        <p class="send-hint" id="sendHint">Add at least one HR email to enable sending</p>
-
-      </form>
-
-      <!-- ── Results Panel ── -->
-      <div id="resultsPanel" class="results-panel hidden" role="alert" aria-live="polite">
-        <div class="results-header">
-          <h2 id="resultsPanelTitle">📊 Send Results</h2>
+      <section id="resultsPanel" class="results hidden" role="alert" aria-live="polite">
+        <div class="results-head">
+          <h2 class="section-label">Results</h2>
           <p id="resultsSummary" class="results-summary"></p>
         </div>
 
-        <div class="results-table-wrap">
-          <table class="results-table" id="resultsTable" aria-label="Email send results">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">HR Email</th>
-                <th scope="col">Status</th>
-                <th scope="col">Details</th>
-              </tr>
-            </thead>
-            <tbody id="resultsBody"></tbody>
-          </table>
-        </div>
+        <ul class="results-list" id="resultsBody" aria-label="Email send results"></ul>
 
-        <button type="button" id="sendMoreBtn" class="btn-secondary">↩ Send More Emails</button>
-      </div>
+        <button type="button" id="sendMoreBtn" class="btn-ghost">Send another batch</button>
+      </section>
 
     </main>
 
